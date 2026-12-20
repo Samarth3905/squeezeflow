@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — SqueezeFlow</title>
+  <meta name="description" content="Learn why SqueezeFlow built a fast, privacy-first browser compressor for images, videos, and PDFs.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="m14 10 7-7"/><path d="m3 21 7-7"/></svg>
+        </span>
+        <span>SqueezeFlow</span>
+      </a>
+      <a href="index.html" class="btn-secondary btn-sm">← Back to Compressor</a>
+    </div>
+  </header>
+
+  <main class="legal-main">
+    <h1>About SqueezeFlow</h1>
+    <p>SqueezeFlow was built with one simple goal: make compressing images, videos, and PDFs effortless, instantaneous, and completely private.</p>
+
+    <h2>Why Client-Side Compression Matters</h2>
+    <p>Most free compression tools ask you to upload personal photos, ID scans, invoices, or private video clips to a remote cloud server. By processing everything directly in your browser using modern web APIs, SqueezeFlow keeps your data strictly on your device while delivering fast results with zero file-count paywalls.</p>
+
+    <h2>How We Stay Free</h2>
+    <p>SqueezeFlow is supported by clearly labeled, non-intrusive display advertising placed in reserved containers so page layouts never jump or interfere with your download buttons.</p>
+
+    <h2>Technology</h2>
+    <ul>
+      <li><strong>Images:</strong> Browser Canvas API with high-quality resampling and WebP/JPEG/PNG encoding.</li>
+      <li><strong>Videos:</strong> Native MediaRecorder + Canvas pipeline (zero COOP/COEP overhead, mobile &amp; desktop friendly).</li>
+      <li><strong>PDFs:</strong> <code>pdf-lib</code> and Mozilla <code>pdf.js</code>, lazy-loaded locally only when you compress PDFs.</li>
+    </ul>
+  </main>
+</body>
+</html>

@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SqueezeFlow — Free Online Image, Video &amp; PDF Compressor</title>
+  <meta name="description" content="Compress images (JPG, PNG, WebP), videos (MP4, WebM), and PDFs directly in your browser. Zero uploads, 100% private, fast batch compression with ZIP download.">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="SqueezeFlow — Free Image, Video &amp; PDF Compressor">
+  <meta property="og:description" content="Shrink photos, videos, and PDF documents right inside your browser with zero server uploads.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#4f46e5">
+
+  <!-- Inline theme bootstrap to prevent flash of wrong theme -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('squeezeflow_theme_v1');
+        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+      } catch (e) {}
+    })();
+  </script>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <!--
+    GOOGLE ADSENSE ACTIVATION:
+    1. Deploy this site to your domain (Cloudflare Pages, Netlify, Vercel, etc.)
+    2. Update ads.txt with your real Publisher ID
+    3. Once Google approves your site, uncomment the line below & replace ca-pub-XXXXXXXXXXXXXXXX
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+  -->
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "SqueezeFlow",
+    "applicationCategory": "MultimediaApplication",
+    "operatingSystem": "Any",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Free browser-based image, video, and PDF compressor. All files are processed locally on your device with zero server uploads."
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Are my files uploaded to a server?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. SqueezeFlow compresses images, videos, and PDFs directly in your browser using Canvas, MediaRecorder, pdf-lib, and pdf.js. Your files never leave your device."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why is SqueezeFlow free?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Because compression runs on your own device, we do not pay expensive cloud transcoding bills. Non-intrusive display ads keep the tool free for everyone."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which PDF compression mode should I choose?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Use Lossless to preserve selectable vector text and strip metadata. Use Balanced or Maximum for scanned PDFs or documents heavy with embedded photos."
+        }
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to compressor</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="SqueezeFlow Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 14h6v6"/>
+            <path d="M20 10h-6V4"/>
+            <path d="m14 10 7-7"/>
+            <path d="m3 21 7-7"/>
+          </svg>
+        </span>
+        <span>SqueezeFlow</span>
+        <span class="brand-badge">Free</span>
+      </a>
+
+      <nav class="header-nav" aria-label="Primary navigation">
+        <a href="#compressor" class="nav-link" data-switch-tab="image">Images</a>
+        <a href="#compressor" class="nav-link" data-switch-tab="video">Videos</a>
+        <a href="#compressor" class="nav-link" data-switch-tab="pdf">PDFs</a>
+        <a href="#guide" class="nav-link">How It Works</a>
+        <a href="#faq" class="nav-link">FAQ</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn-monetize" id="openAdSetupBtn" aria-label="Open Ad Monetization Setup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="1" x2="12" y2="23"/>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+          <span>Ad Setup</span>
+        </button>
+        <button type="button" class="btn-icon" id="themeToggleBtn" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/>
+            <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+          </svg>
+          <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- Top Leaderboard Ad Slot (728x90 desktop / 320x100 mobile) -->
+    <div class="ad-container ad-container-top" data-ad-slot-key="topBanner" role="complementary" aria-label="Advertisement"></div>
+
+    <!-- Hero -->
+    <section class="hero" id="compressor">
+      <div class="hero-eyebrow">
+        <span class="status-dot" aria-hidden="true"></span>
+        100% Client-Side · Zero Server Uploads · Unlimited Free Compression
+      </div>
+      <h1>Compress <span class="hero-gradient">Images, Videos &amp; PDFs</span> in Seconds</h1>
+      <p class="hero-sub">
+        Shrink large photos, HD videos, and scanned PDF documents right inside your browser. Fast, private, and supported by lightweight, non-intrusive ads.
+      </p>
+    </section>
+
+    <!-- Main 2-Column Workspace: Compressor + Sticky Ad Sidebar -->
+    <div class="workspace-grid">
+      <div class="workspace-main">
+        <div class="tool-card">
+          <!-- Mode Tabs -->
+          <div class="mode-tabs" role="tablist" aria-label="Compression tool type">
+            <button type="button" role="tab" class="mode-tab" data-tab="all" aria-selected="true" id="tab-all">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              All Files
+            </button>
+            <button type="button" role="tab" class="mode-tab" data-tab="image" aria-selected="false" id="tab-image">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+              Images
+            </button>
+            <button type="button" role="tab" class="mode-tab" data-tab="video" aria-selected="false" id="tab-video">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+              Videos
+            </button>
+            <button type="button" role="tab" class="mode-tab" data-tab="pdf" aria-selected="false" id="tab-pdf">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M16 13H8"/><path d="M16 17H8"/><path d="M10 9H8"/></svg>
+              PDFs
+            </button>
+          </div>
+
+          <!-- Dropzone -->
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drop files here or press Enter to browse files">
+            <input type="file" id="fileInput" multiple class="sr-only" accept="image/*,video/*,.pdf,application/pdf">
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <h2 class="dropzone-title" id="dropzoneTitle">Drop images, videos, or PDFs here</h2>
+            <p class="dropzone-sub" id="dropzoneSub">Supports JPG, PNG, WebP, MP4, WebM, MOV, and PDF · Batch multiple files at once</p>
+            <div class="dropzone-actions">
+              <button type="button" class="btn-primary" id="browseBtn">Choose Files</button>
+            </div>
+          </div>
+
+          <div class="sample-bar">
+            <span>No file handy? Try a real sample:</span>
+            <button type="button" class="sample-chip" id="sampleImageBtn">+ Sample Photo (PNG)</button>
+            <button type="button" class="sample-chip" id="samplePdfBtn">+ Sample 3-Page PDF</button>
+            <button type="button" class="sample-chip" id="sampleVideoBtn">+ Sample HD Video</button>
+          </div>
+
+          <!-- Dynamic Compression Settings -->
+          <div class="settings-panel" id="imageSettings" aria-label="Image compression settings">
+            <div class="setting-group">
+              <label for="imgQuality">Image Quality <span class="setting-value" id="imgQualityVal">75%</span></label>
+              <input type="range" id="imgQuality" min="10" max="95" step="1" value="75">
+            </div>
+            <div class="setting-group">
+              <label for="imgFormat">Output Format</label>
+              <select id="imgFormat">
+                <option value="auto">Auto (Best Savings)</option>
+                <option value="image/webp">WebP (Smallest Web)</option>
+                <option value="image/jpeg">JPEG (Universal)</option>
+                <option value="image/png">PNG (Lossless)</option>
+              </select>
+            </div>
+            <div class="setting-group">
+              <label for="imgMaxDim">Max Width / Height</label>
+              <select id="imgMaxDim">
+                <option value="0">Original Size</option>
+                <option value="3840">4K (3840 px)</option>
+                <option value="1920">Full HD (1920 px)</option>
+                <option value="1280">Web HD (1280 px)</option>
+                <option value="800">Email (800 px)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="settings-panel" id="videoSettings" aria-label="Video compression settings" hidden>
+            <div class="setting-group">
+              <label for="vidResolution">Max Resolution</label>
+              <select id="vidResolution">
+                <option value="720" selected>720p HD (Recommended)</option>
+                <option value="1080">1080p Full HD</option>
+                <option value="480">480p Compact</option>
+                <option value="360">360p WhatsApp Tiny</option>
+                <option value="0">Original Resolution</option>
+              </select>
+            </div>
+            <div class="setting-group">
+              <label for="vidQuality">Bitrate Preset</label>
+              <select id="vidQuality">
+                <option value="balanced" selected>Balanced (Sharp &amp; Small)</option>
+                <option value="high">High Quality</option>
+                <option value="small">Smallest File Size</option>
+              </select>
+            </div>
+            <div class="setting-group">
+              <label for="vidFps">Frame Rate</label>
+              <select id="vidFps">
+                <option value="30" selected>30 fps (Smooth)</option>
+                <option value="24">24 fps (Cinematic)</option>
+                <option value="15">15 fps (Ultra Compact)</option>
+              </select>
+            </div>
+            <p class="settings-note" id="videoFormatNote">
+              Output runs natively via your browser's MediaRecorder API — zero server uploads and 100% compatible with Google AdSense (no COOP/COEP headers required).
+            </p>
+          </div>
+
+          <div class="settings-panel" id="pdfSettings" aria-label="PDF compression settings" hidden>
+            <div class="setting-group">
+              <label for="pdfMode">Compression Mode</label>
+              <select id="pdfMode">
+                <option value="balanced" selected>Balanced (Scanned / Photo PDFs)</option>
+                <option value="strong">Maximum Shrink (Smallest Size)</option>
+                <option value="lossless">Lossless (Keep Selectable Text)</option>
+              </select>
+            </div>
+            <div class="setting-group">
+              <label for="pdfStripMeta">Privacy Metadata</label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="pdfStripMeta" checked>
+                <span>Strip author &amp; creator tags</span>
+              </label>
+            </div>
+            <div class="setting-group">
+              <label for="pdfKeepSmaller">Size Protection</label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="pdfKeepSmaller" checked>
+                <span>Keep original if smaller</span>
+              </label>
+            </div>
+            <p class="settings-note">
+              Tip: Choose <strong>Lossless</strong> for text invoices/contracts to keep selectable vector text, or <strong>Balanced / Maximum</strong> for scanned receipts and heavy slide decks.
+            </p>
+          </div>
+
+          <!-- Queue & Results -->
+          <section class="queue-section" id="queueSection" aria-live="polite" hidden>
+            <div class="queue-header">
+              <div class="queue-summary">
+                <h2 id="queueCountHeading">0 Files</h2>
+                <span class="savings-pill" id="totalSavingsPill" hidden>Saved 0%</span>
+              </div>
+              <div class="queue-actions">
+                <button type="button" class="btn-secondary btn-sm" id="recompressAllBtn">Re-compress All</button>
+                <button type="button" class="btn-primary btn-sm" id="downloadAllBtn" disabled>Download All (ZIP)</button>
+                <button type="button" class="btn-ghost btn-sm" id="clearAllBtn">Clear</button>
+              </div>
+            </div>
+            <div class="queue-list" id="queueList"></div>
+          </section>
+        </div>
+
+        <!-- In-Queue / Post-Results Native Ad Slot (Safely separated from download controls) -->
+        <div class="ad-container ad-container-inqueue" data-ad-slot-key="inQueueCard" role="complementary" aria-label="Advertisement"></div>
+      </div>
+
+      <!-- Sticky Right Rail (Highest Viewability Ad Placement!) -->
+      <aside class="sidebar-sticky" aria-label="Sponsored and tool info">
+        <div class="ad-container ad-container-sidebar" data-ad-slot-key="sidebarRect" role="complementary" aria-label="Advertisement"></div>
+
+        <div class="sidebar-card">
+          <h3>Why Millions Love Local Compression</h3>
+          <ul class="trust-list">
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span><strong>Private by design:</strong> Files stay inside your browser memory. Nothing touches a cloud server.</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <span><strong>Instant speed:</strong> Zero upload or download wait times on slow mobile networks.</span>
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span><strong>No watermarks or limits:</strong> Compress batch images, videos, and PDFs for free.</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Original High-Value SEO Guide (Crucial for Google AdSense approval & organic traffic!) -->
+    <section class="content-section" id="guide">
+      <div class="section-header">
+        <h2>How SqueezeFlow Compresses Files Without Uploading Them</h2>
+        <p>Traditional online compressors upload your sensitive photos, contracts, and videos to remote servers. SqueezeFlow uses modern web APIs directly inside your browser — keeping data private while cutting hosting costs to near zero.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          </div>
+          <h3>Smart Image Optimization</h3>
+          <p>Re-encodes JPG, PNG, and WebP photos using high-quality bicubic scaling and strips bulky EXIF camera metadata. Use the interactive before/after slider to verify sharpness before downloading.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          </div>
+          <h3>Ad-Safe Video Transcoding</h3>
+          <p>Resizes MP4, MOV, and WebM clips to 720p, 480p, or 360p with optimized bitrate targets and optional audio preservation — all without requiring COOP/COEP headers that break display ads.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="feature-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          </div>
+          <h3>Flexible PDF Shrinking</h3>
+          <p>Pick Lossless mode to keep vector text sharp and searchable, or switch to Balanced / Maximum mode to downsample heavy embedded scans and shrink large PDF decks by up to 85%.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="content-section" id="specs">
+      <div class="section-header">
+        <h2>Supported Formats &amp; Recommended Settings</h2>
+        <p>Use this quick reference to hit email attachment limits, speed up website Core Web Vitals, or share clips on WhatsApp and Discord.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="spec-table">
+          <thead>
+            <tr>
+              <th>Media Type</th>
+              <th>Input Formats</th>
+              <th>Output Format</th>
+              <th>Recommended Preset</th>
+              <th>Typical Savings</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Photos &amp; Graphics</strong></td>
+              <td>JPG, PNG, WebP, GIF, BMP</td>
+              <td>WebP, JPEG, PNG</td>
+              <td>Quality 75% · WebP · 1920 px max</td>
+              <td>55% – 88%</td>
+            </tr>
+            <tr>
+              <td><strong>Video Clips</strong></td>
+              <td>MP4, WebM, MOV</td>
+              <td>MP4 / WebM (Browser native)</td>
+              <td>720p HD · Balanced · 30 fps</td>
+              <td>50% – 82%</td>
+            </tr>
+            <tr>
+              <td><strong>Scanned PDFs</strong></td>
+              <td>PDF (Multi-page)</td>
+              <td>Compact PDF</td>
+              <td>Balanced mode · Strip metadata</td>
+              <td>60% – 90%</td>
+            </tr>
+            <tr>
+              <td><strong>Text PDFs</strong></td>
+              <td>PDF (Contracts, Invoices)</td>
+              <td>Optimized PDF</td>
+              <td>Lossless mode (keeps selectable text)</td>
+              <td>5% – 30%</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="content-section" id="faq">
+      <div class="section-header">
+        <h2>Frequently Asked Questions</h2>
+        <p>Everything you need to know about privacy, quality, and how SqueezeFlow stays completely free.</p>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Are my images, videos, or PDFs uploaded to any server?</summary>
+          <div class="faq-answer">No. Every compression step runs locally inside your web browser. Even confidential contracts, ID scans, and personal videos never leave your device.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Why is SqueezeFlow free to use?</summary>
+          <div class="faq-answer">Processing files on your device eliminates server GPU and storage expenses. Lightweight, clearly labeled display ads cover domain and maintenance costs while keeping the tool free with no paywalls.</div>
+        </details>
+        <details class="faq-item">
+          <summary>How can I convert PNG images to much smaller files?</summary>
+          <div class="faq-answer">Leave Output Format on <strong>Auto</strong> or select <strong>WebP</strong> at 70–80% quality. WebP preserves visual crispness and transparency while shrinking heavy PNG screenshots by 70–90%.</div>
+        </details>
+        <details class="faq-item">
+          <summary>Why didn't Lossless PDF mode shrink my file much?</summary>
+          <div class="faq-answer">If your PDF is already optimized or contains large uncompressed photos/scans, Lossless mode preserves every pixel untouched so nothing changes dramatically. Switch to <strong>Balanced</strong> or <strong>Maximum</strong> to downsample embedded page images.</div>
+        </details>
+        <details class="faq-item">
+          <summary>How do I enable my own Google AdSense ads on this site?</summary>
+          <div class="faq-answer">Click <strong>Ad Setup</strong> in the top bar. You can enter your <code>ca-pub-</code> Publisher ID and ad slot IDs, switch between Preview / Wireframe / Live AdSense mode, estimate your monthly earnings, and copy the exact <code>index.html</code> snippet and <code>ads.txt</code> line.</div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Footer Multiplex / Native Content Grid Ad Slot -->
+    <div class="ad-container ad-container-footer" data-ad-slot-key="footerMultiplex" role="complementary" aria-label="Advertisement"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a href="index.html" class="brand" style="margin-bottom:10px;">
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="m14 10 7-7"/><path d="m3 21 7-7"/>
+              </svg>
+            </span>
+            <span>SqueezeFlow</span>
+          </a>
+          <p style="font-size:0.88rem;color:var(--text-secondary);max-width:300px;margin:0;">
+            Free, private, browser-based compression for images, videos, and PDFs. Built with zero-CLS, policy-compliant ad placements.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Tools</h4>
+          <ul>
+            <li><a href="#compressor" data-switch-tab="image">Image Compressor</a></li>
+            <li><a href="#compressor" data-switch-tab="video">Video Compressor</a></li>
+            <li><a href="#compressor" data-switch-tab="pdf">PDF Compressor</a></li>
+            <li><a href="#specs">Format Guide</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Publisher &amp; Ads</h4>
+          <ul>
+            <li><button type="button" data-open-ad-setup="true">Ad Setup &amp; Revenue Calc</button></li>
+            <li><a href="ads.txt" target="_blank" rel="noopener">ads.txt File</a></li>
+            <li><a href="sitemap.xml" target="_blank" rel="noopener">sitemap.xml</a></li>
+            <li><button type="button" id="openCookiePrefsBtn">Cookie Preferences</button></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Legal &amp; Info</h4>
+          <ul>
+            <li><a href="about.html">About Us</a></li>
+            <li><a href="privacy.html">Privacy Policy</a></li>
+            <li><a href="terms.html">Terms of Service</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© <span id="yearSpan">2026</span> SqueezeFlow. All files processed locally in your browser.</span>
+        <span>AdSense-ready architecture · Reserved IAB heights (0 CLS)</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Image Before / After Compare Modal -->
+  <div class="modal-backdrop" id="compareModal" hidden role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="compareTitle">Before &amp; After Comparison</h2>
+        <button type="button" class="btn-icon" id="closeCompareBtn" aria-label="Close comparison modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="compare-stage">
+          <img id="compareBeforeImg" class="compare-img" alt="Original image before compression">
+          <div class="compare-after-wrap" id="compareAfterWrap">
+            <img id="compareAfterImg" class="compare-img" alt="Compressed image after optimization">
+          </div>
+          <div class="compare-divider" id="compareDivider" aria-hidden="true"></div>
+          <span class="compare-badge left" id="compareBeforeLabel">Original</span>
+          <span class="compare-badge right" id="compareAfterLabel">Compressed</span>
+        </div>
+        <div class="field">
+          <label for="compareRange">Drag slider to compare details</label>
+          <input type="range" id="compareRange" class="compare-range" min="0" max="100" value="50">
+        </div>
+        <div id="compareStats" class="item-meta-note" style="font-size:0.9rem;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="compareCloseFooterBtn">Close</button>
+        <button type="button" class="btn-primary" id="compareDownloadBtn">Download Compressed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner Ad Monetization & Revenue Estimator Modal -->
+  <div class="modal-backdrop" id="adSetupModal" hidden role="dialog" aria-modal="true" aria-labelledby="adSetupTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="adSetupTitle">Ad Monetization Setup &amp; Revenue Estimator</h2>
+        <button type="button" class="btn-icon" id="closeAdSetupBtn" aria-label="Close ad setup modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Display Mode (updates the live page instantly)</label>
+          <div class="segmented-control" role="group" aria-label="Ad display mode">
+            <button type="button" class="seg-btn" data-ad-mode="preview">Sponsor Preview</button>
+            <button type="button" class="seg-btn" data-ad-mode="wireframe">IAB Audit View</button>
+            <button type="button" class="seg-btn" data-ad-mode="adsense">Live AdSense</button>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field" style="grid-column:1 / -1;">
+            <label for="adPubIdInput">Google AdSense Publisher ID</label>
+            <input type="text" id="adPubIdInput" placeholder="ca-pub-1234567890123456">
+          </div>
+          <div class="field">
+            <label for="slotTopInput">Top Banner Slot ID (728×90)</label>
+            <input type="text" id="slotTopInput" placeholder="1000000001">
+          </div>
+          <div class="field">
+            <label for="slotSidebarInput">Sidebar Sticky Slot ID (300×600)</label>
+            <input type="text" id="slotSidebarInput" placeholder="1000000002">
+          </div>
+          <div class="field">
+            <label for="slotQueueInput">In-Queue Native Slot ID</label>
+            <input type="text" id="slotQueueInput" placeholder="1000000003">
+          </div>
+          <div class="field">
+            <label for="slotFooterInput">Footer Multiplex Slot ID</label>
+            <input type="text" id="slotFooterInput" placeholder="1000000004">
+          </div>
+        </div>
+
+        <!-- Revenue Estimator -->
+        <div class="revenue-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong style="font-size:0.96rem;">Monthly Ad Revenue Estimator (AdSense RPM)</strong>
+            <span style="font-size:0.78rem;color:var(--text-secondary);">Estimate only · varies by niche &amp; geography</span>
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="estVisitors">Daily Visitors: <span id="estVisitorsVal">2,000</span></label>
+              <input type="range" id="estVisitors" min="200" max="50000" step="200" value="2000">
+            </div>
+            <div class="field">
+              <label for="estGeo">Audience Region (Avg Page RPM)</label>
+              <select id="estGeo">
+                <option value="2.5">Global Mix (~$2.50 RPM)</option>
+                <option value="6.5" selected>US / UK / CA / AU (~$6.50 RPM)</option>
+                <option value="1.4">South Asia / LATAM (~$1.40 RPM)</option>
+                <option value="4.2">EU Tier 1 (~$4.20 RPM)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="estPagesPerVisit">Pages / Session</label>
+              <input type="number" id="estPagesPerVisit" min="1" max="10" step="0.1" value="1.8">
+            </div>
+            <div class="field">
+              <label for="estRpmCustom">Custom RPM (USD, optional)</label>
+              <input type="number" id="estRpmCustom" min="0.1" max="50" step="0.1" placeholder="Uses region default">
+            </div>
+          </div>
+          <div class="revenue-kpis">
+            <div class="kpi-card">
+              <div class="kpi-label">Monthly Pageviews</div>
+              <div class="kpi-value" id="kpiPageviews">108,000</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Est. Monthly</div>
+              <div class="kpi-value" id="kpiMonthly">$702</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Est. Yearly</div>
+              <div class="kpi-value" id="kpiYearly">$8,424</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <label for="integrationSnippet">Generated Integration Snippet</label>
+            <button type="button" class="link-btn" id="copySnippetBtn">Copy Snippet</button>
+          </div>
+          <pre class="snippet-pre" id="integrationSnippet"></pre>
+        </div>
+
+        <div class="field">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <label for="adsTxtLine">Your <code>ads.txt</code> Line</label>
+            <button type="button" class="link-btn" id="copyAdsTxtBtn">Copy ads.txt</button>
+          </div>
+          <pre class="snippet-pre" id="adsTxtLine"></pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="resetAdConfigBtn">Reset Defaults</button>
+        <button type="button" class="btn-primary" id="saveAdConfigBtn">Save &amp; Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cookie Consent Banner (Required for GDPR/CCPA & Google AdSense) -->
+  <div class="cookie-banner" id="cookieBanner" hidden role="region" aria-label="Cookie consent">
+    <div class="cookie-text">
+      <strong>Privacy &amp; Ad Cookies:</strong> Your compressed files never leave your browser. We use cookies to measure traffic and serve ads that keep SqueezeFlow free. Read our <a href="privacy.html">Privacy Policy</a>.
+    </div>
+    <div class="cookie-actions">
+      <button type="button" class="btn-secondary btn-sm" id="declineCookiesBtn">Decline</button>
+      <button type="button" class="btn-primary btn-sm" id="acceptCookiesBtn">Accept All</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
