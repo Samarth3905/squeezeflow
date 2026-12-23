@@ -103,7 +103,7 @@
       </nav>
 
       <div class="header-actions">
-        <button type="button" class="btn-monetize" id="openAdSetupBtn" aria-label="Open Ad Monetization Setup">
+        <button type="button" class="btn-monetize" id="openAdSetupBtn" aria-label="Open Ad Monetization Setup" hidden>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="12" y1="1" x2="12" y2="23"/>
             <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
@@ -425,10 +425,6 @@
           <summary>Why didn't Lossless PDF mode shrink my file much?</summary>
           <div class="faq-answer">If your PDF is already optimized or contains large uncompressed photos/scans, Lossless mode preserves every pixel untouched so nothing changes dramatically. Switch to <strong>Balanced</strong> or <strong>Maximum</strong> to downsample embedded page images.</div>
         </details>
-        <details class="faq-item">
-          <summary>How do I enable my own Google AdSense ads on this site?</summary>
-          <div class="faq-answer">Click <strong>Ad Setup</strong> in the top bar. You can enter your <code>ca-pub-</code> Publisher ID and ad slot IDs, switch between Preview / Wireframe / Live AdSense mode, estimate your monthly earnings, and copy the exact <code>index.html</code> snippet and <code>ads.txt</code> line.</div>
-        </details>
       </div>
     </section>
 
@@ -464,29 +460,20 @@
         </div>
 
         <div class="footer-col">
-          <h4>Publisher &amp; Ads</h4>
-          <ul>
-            <li><button type="button" data-open-ad-setup="true">Ad Setup &amp; Revenue Calc</button></li>
-            <li><a href="ads.txt" target="_blank" rel="noopener">ads.txt File</a></li>
-            <li><a href="sitemap.xml" target="_blank" rel="noopener">sitemap.xml</a></li>
-            <li><button type="button" id="openCookiePrefsBtn">Cookie Preferences</button></li>
-          </ul>
-        </div>
-
-        <div class="footer-col">
           <h4>Legal &amp; Info</h4>
           <ul>
             <li><a href="about.html">About Us</a></li>
             <li><a href="privacy.html">Privacy Policy</a></li>
             <li><a href="terms.html">Terms of Service</a></li>
             <li><a href="contact.html">Contact</a></li>
+            <li><button type="button" id="openCookiePrefsBtn">Cookie Preferences</button></li>
           </ul>
         </div>
       </div>
 
       <div class="footer-bottom">
         <span>© <span id="yearSpan">2026</span> SqueezeFlow. All files processed locally in your browser.</span>
-        <span>AdSense-ready architecture · Reserved IAB heights (0 CLS)</span>
+        <span>Private, fast browser compression</span>
       </div>
     </div>
   </footer>

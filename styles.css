@@ -110,6 +110,10 @@ button, input, select {
   outline-offset: 2px;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -1270,7 +1274,7 @@ button, input, select {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr));
+  grid-template-columns: 1.6fr repeat(2, minmax(0, 1fr));
   gap: 28px;
 }
 
