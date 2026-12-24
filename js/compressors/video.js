@@ -59,9 +59,9 @@ function replaceVideoExt(name, ext) {
 
 export async function compressVideo(file, options = {}, onProgress = () => {}, signal = null) {
   const {
-    maxHeight = 720,          // 0 = original, 1080, 720, 480, 360
+    maxHeight = 0,            // 0 = original, 1080, 720, 480, 360
     fps = 30,                 // 30, 24, 15
-    bitratePreset = 'balanced', // 'high' | 'balanced' | 'small'
+    quality = 70,             // 10..95 smooth bitrate curve
     preferredFormat = 'auto'
   } = options;
 
@@ -101,15 +101,14 @@ export async function compressVideo(file, options = {}, onProgress = () => {}, s
   const origH = video.videoHeight || 720;
   const { width, height } = computeVideoSize(origW, origH, Number(maxHeight));
 
-  // Bitrate matrix (bits per second) tuned for web/WhatsApp sharing
+  // Smooth bitrate curve (bits per second) mapped directly to the user's 10–95% quality slider
+  const clampedQ = Math.min(95, Math.max(10, Number(quality) || 70));
   const pixelFactor = (width * height) / (1280 * 720);
-  const baseBps = bitratePreset === 'high'
-    ? 2_400_000
-    : bitratePreset === 'small'
-      ? 650_000
-      : 1_250_000;
-  const videoBitsPerSecond = Math.round(Math.max(250_000, Math.min(6_000_000, baseBps * Math.max(0.45, Math.min(2.2, pixelFactor)))));
-  const audioBitsPerSecond = bitratePreset === 'small' ? 64_000 : 96_000;
+  // 10% -> ~350 kbps @ 720p, 50% -> ~1,400 kbps @ 720p, 70% -> ~2,400 kbps @ 720p, 95% -> ~4,500 kbps @ 720p
+  const norm = (clampedQ - 10) / 85;
+  const baseBps = 350_000 + Math.pow(norm, 1.45) * 4_150_000;
+  const videoBitsPerSecond = Math.round(Math.max(200_000, Math.min(8_000_000, baseBps * Math.max(0.45, Math.min(2.4, pixelFactor)))));
+  const audioBitsPerSecond = clampedQ < 35 ? 64_000 : clampedQ > 75 ? 128_000 : 96_000;
 
   const canvas = document.createElement('canvas');
   canvas.width = width;
@@ -273,7 +272,7 @@ export async function compressVideo(file, options = {}, onProgress = () => {}, s
       outputDimensions: `${width}×${height}`,
       duration: duration ? `${duration.toFixed(1)}s` : '—',
       formatLabel: outExt.toUpperCase(),
-      note: `${origW}×${origH} → ${width}×${height} · ${Math.round(videoBitsPerSecond / 1000)} kbps · ${fps} fps · ${outExt.toUpperCase()}${hasAudio ? ' + audio' : ''}`
+      note: `Quality ${clampedQ}% · ${origW}×${origH} → ${width}×${height} · ${Math.round(videoBitsPerSecond / 1000)} kbps · ${fps} fps · ${outExt.toUpperCase()}${hasAudio ? ' + audio' : ''}`
     }
   };
 }

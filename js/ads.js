@@ -167,9 +167,14 @@ function renderAdsenseSlot(slotKey, slotMeta, config, consent) {
   `;
 }
 
+function isPlaceholderSlotId(slotId) {
+  return !slotId || /^100000000[1-9]$/.test(String(slotId).trim());
+}
+
 export function renderAllAdSlots(config, consent) {
   const containers = document.querySelectorAll('[data-ad-slot-key]');
-  const shouldActivateAdsense = config.mode === 'adsense' && config.publisherId && !config.publisherId.includes('XXXX') && consent !== 'declined';
+  const hasRealPublisher = Boolean(config.publisherId && !config.publisherId.includes('XXXX'));
+  const shouldActivateAdsense = config.mode === 'adsense' && hasRealPublisher && consent !== 'declined';
 
   if (shouldActivateAdsense) {
     ensureAdsenseScript(config.publisherId);
@@ -180,6 +185,15 @@ export function renderAllAdSlots(config, consent) {
     const slotMeta = config.slots[slotKey];
     if (!slotMeta) return;
 
+    // In live production ('adsense') mode, hide empty placeholder slots until real AdSense slot IDs are entered
+    // (Google Auto Ads still work automatically via the <head> script!)
+    if (config.mode === 'adsense' && (!hasRealPublisher || isPlaceholderSlotId(slotMeta.id) || consent === 'declined')) {
+      container.hidden = true;
+      container.innerHTML = '';
+      return;
+    }
+
+    container.hidden = false;
     const labelEl = `<div class="ad-label-row"><span class="ad-label">Advertisement</span>${config.mode === 'preview' ? '<span class="ad-demo-tag">Preview</span>' : ''}</div>`;
 
     let bodyHtml = '';

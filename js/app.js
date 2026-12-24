@@ -117,7 +117,7 @@ function switchTab(tab) {
 
 function getImageOptions() {
   return {
-    quality: Number(el('imgQuality').value) || 75,
+    quality: Number(el('imgQuality').value) || 82,
     format: el('imgFormat').value || 'auto',
     maxDimension: Number(el('imgMaxDim').value) || 0,
     keepSmaller: true
@@ -127,7 +127,7 @@ function getImageOptions() {
 function getVideoOptions() {
   return {
     maxHeight: Number(el('vidResolution').value) || 0,
-    bitratePreset: el('vidQuality').value || 'balanced',
+    quality: Number(el('vidQuality').value) || 70,
     fps: Number(el('vidFps').value) || 30,
     preferredFormat: 'auto'
   };
@@ -136,9 +136,43 @@ function getVideoOptions() {
 function getPdfOptions() {
   return {
     mode: el('pdfMode').value || 'balanced',
+    quality: Number(el('pdfQuality').value) || 72,
     stripMetadata: el('pdfStripMeta').checked,
     keepSmaller: el('pdfKeepSmaller').checked
   };
+}
+
+function scheduleRecompress(kind, delayMs = 260) {
+  const matching = state.items.filter((it) => it.kind === kind && it.status !== 'processing');
+  if (!matching.length) return;
+  clearTimeout(scheduleRecompress[`_t_${kind}`]);
+  scheduleRecompress[`_t_${kind}`] = setTimeout(() => {
+    state.items.forEach((item) => {
+      if (item.kind === kind && item.status !== 'processing') {
+        item.status = 'pending';
+        item.progress = 0;
+        item.statusText = 'Updating...';
+      }
+    });
+    renderQueue();
+    processQueue();
+  }, delayMs);
+}
+
+function syncPanelVisibilityForQueue() {
+  if (state.activeTab !== 'all') return;
+  const hasImg = state.items.some((it) => it.kind === 'image');
+  const hasVid = state.items.some((it) => it.kind === 'video');
+  const hasPdf = state.items.some((it) => it.kind === 'pdf');
+  if (!hasImg && !hasVid && !hasPdf) {
+    el('imageSettings').hidden = false;
+    el('videoSettings').hidden = true;
+    el('pdfSettings').hidden = true;
+    return;
+  }
+  el('imageSettings').hidden = !hasImg;
+  el('videoSettings').hidden = !hasVid;
+  el('pdfSettings').hidden = !hasPdf;
 }
 
 function revokeItemUrls(item) {
@@ -187,6 +221,7 @@ function addFiles(fileList) {
     showToast(`Added ${added} file${added === 1 ? '' : 's'} · skipped ${skipped} unsupported.`);
   }
   renderQueue();
+  syncPanelVisibilityForQueue();
   processQueue();
 }
 
@@ -572,6 +607,10 @@ function init() {
   applyTheme(state.theme);
   el('yearSpan').textContent = String(new Date().getFullYear());
 
+  // Only reveal the owner Ad Setup button when visiting with ?owner=1
+  const isOwnerMode = new URLSearchParams(window.location.search).get('owner') === '1';
+  el('openAdSetupBtn').hidden = !isOwnerMode;
+
   // Render ad slots immediately (reserved heights prevent CLS)
   renderAllAdSlots(state.adConfig, state.consent);
   syncCookieBanner();
@@ -597,9 +636,42 @@ function init() {
     link.addEventListener('click', () => switchTab(link.dataset.switchTab));
   });
 
-  // Quality slider display
+  // Quality sliders & live re-compression
   el('imgQuality').addEventListener('input', (e) => {
     el('imgQualityVal').textContent = `${e.target.value}%`;
+    scheduleRecompress('image', 240);
+  });
+  ['imgFormat', 'imgMaxDim'].forEach((id) => {
+    el(id).addEventListener('change', () => scheduleRecompress('image', 100));
+  });
+
+  el('pdfQuality').addEventListener('input', (e) => {
+    el('pdfQualityVal').textContent = `${e.target.value}%`;
+    if (el('pdfMode').value === 'balanced' || el('pdfMode').value === 'strong') {
+      scheduleRecompress('pdf', 420);
+    }
+  });
+  ['pdfMode', 'pdfStripMeta', 'pdfKeepSmaller'].forEach((id) => {
+    el(id).addEventListener('change', () => {
+      el('pdfQuality').disabled = el('pdfMode').value === 'lossless';
+      scheduleRecompress('pdf', 150);
+    });
+  });
+
+  const markVideoDirty = () => {
+    if (state.items.some((it) => it.kind === 'video')) {
+      el('recompressAllBtn').classList.add('btn-primary');
+      el('recompressAllBtn').classList.remove('btn-secondary');
+      el('recompressAllBtn').textContent = 'Apply & Re-compress';
+      showToast('Video setting updated — click "Apply & Re-compress".');
+    }
+  };
+  el('vidQuality').addEventListener('input', (e) => {
+    el('vidQualityVal').textContent = `${e.target.value}%`;
+  });
+  el('vidQuality').addEventListener('change', markVideoDirty);
+  ['vidResolution', 'vidFps'].forEach((id) => {
+    el(id).addEventListener('change', markVideoDirty);
   });
 
   // File input & Dropzone
@@ -674,10 +746,15 @@ function init() {
       revokeItemUrls(item);
       state.items = state.items.filter((it) => it.id !== item.id);
       renderQueue();
+      syncPanelVisibilityForQueue();
     }
   });
 
   el('recompressAllBtn').addEventListener('click', () => {
+    const btn = el('recompressAllBtn');
+    btn.classList.remove('btn-primary');
+    btn.classList.add('btn-secondary');
+    btn.textContent = 'Re-compress All';
     state.items.forEach((item) => {
       if (item.status !== 'processing') {
         item.status = 'pending';
@@ -699,6 +776,7 @@ function init() {
     });
     state.items = [];
     renderQueue();
+    syncPanelVisibilityForQueue();
   });
 
   // Compare modal

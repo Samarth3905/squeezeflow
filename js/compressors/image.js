@@ -118,11 +118,10 @@ export async function compressImage(file, options = {}, onProgress = () => {}) {
     outputMime = 'image/jpeg';
   }
 
-  // If user asked for PNG and got a larger file because canvas PNG is uncompressed-like, inform clearly
+  // If user chose Auto and got a larger file, try WebP at the SAME requested quality (never secretly downgrade q!)
   if (keepSmaller && format === 'auto' && !resized && blob.size >= file.size) {
-    // Try WebP if we hadn't yet
     if (outputMime !== 'image/webp') {
-      const webpTry = await canvasToBlob(canvas, 'image/webp', Math.min(q, 0.8));
+      const webpTry = await canvasToBlob(canvas, 'image/webp', q);
       if (webpTry.size < file.size && webpTry.type === 'image/webp') {
         blob = webpTry;
         outputMime = 'image/webp';
@@ -141,6 +140,7 @@ export async function compressImage(file, options = {}, onProgress = () => {}) {
 
   // Create lightweight thumbnail preview URL
   const outputUrl = URL.createObjectURL(blob);
+  const appliedQ = Math.round(q * 100);
   onProgress(100, 'Complete');
 
   return {
@@ -154,10 +154,11 @@ export async function compressImage(file, options = {}, onProgress = () => {}) {
       outputDimensions: `${width}×${height}`,
       resized,
       keptOriginal,
+      qualityPct: appliedQ,
       formatLabel: ext.toUpperCase(),
       note: keptOriginal
-        ? 'Already highly optimized — original file preserved.'
-        : `EXIF stripped · ${ext.toUpperCase()} (${origWidth}×${origHeight}${resized ? ` → ${width}×${height}` : ''})`
+        ? `Quality ${appliedQ}% · Original was already smaller and preserved.`
+        : `EXIF stripped · ${ext.toUpperCase()} · ${outputMime === 'image/png' ? 'Lossless' : `Quality ${appliedQ}%`} · ${origWidth}×${origHeight}${resized ? ` → ${width}×${height}` : ''}`
     }
   };
 }

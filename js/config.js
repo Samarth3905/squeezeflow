@@ -4,9 +4,9 @@
  * (or configure them visually in the app's "Ad Setup" modal to generate snippets).
  */
 export const DEFAULT_AD_CONFIG = {
-  // 'preview' = styled sponsor placeholders, 'wireframe' = IAB slot audit overlay, 'adsense' = live AdSense tags
-  mode: 'preview',
-  publisherId: 'ca-pub-XXXXXXXXXXXXXXXX',
+  // 'adsense' = live production (auto-hides unconfigured placeholder slots), 'preview' = sponsor demo, 'wireframe' = IAB audit
+  mode: 'adsense',
+  publisherId: 'ca-pub-5985197511364195',
   slots: {
     topBanner: {
       id: '1000000001',
@@ -90,6 +90,10 @@ const STORAGE_KEY_CONSENT = 'squeezeflow_cookie_consent_v1';
 const STORAGE_KEY_THEME = 'squeezeflow_theme_v1';
 
 export function loadAdConfig() {
+  const isOwnerMode = new URLSearchParams(window.location.search).get('owner') === '1';
+  if (!isOwnerMode) {
+    return structuredClone(DEFAULT_AD_CONFIG);
+  }
   try {
     const raw = localStorage.getItem(STORAGE_KEY_AD);
     if (!raw) return structuredClone(DEFAULT_AD_CONFIG);

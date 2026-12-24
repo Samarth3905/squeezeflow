@@ -80,6 +80,7 @@ function clearMetadata(pdfDoc) {
 export async function compressPdf(file, options = {}, onProgress = () => {}) {
   const {
     mode = 'balanced',    // 'lossless' | 'balanced' | 'strong'
+    quality = 72,         // 10..95 (used directly in balanced/custom mode!)
     stripMetadata = true,
     keepSmaller = true
   } = options;
@@ -123,11 +124,17 @@ export async function compressPdf(file, options = {}, onProgress = () => {}) {
     };
   }
 
-  // Balanced / Strong image-downsampling modes via pdf.js + pdf-lib
+  // Balanced / Strong / Custom image-downsampling modes via pdf.js + pdf-lib
   const pdfjsLib = await ensurePdfJs();
+  const clampedQ = Math.min(95, Math.max(10, Number(quality) || 72));
   const preset = mode === 'strong'
-    ? { scale: 1.0, jpegQuality: 0.45, label: 'Maximum' }
-    : { scale: 1.35, jpegQuality: 0.68, label: 'Balanced' };
+    ? { scale: 0.9, jpegQuality: Math.min(0.55, clampedQ / 100), label: 'Maximum' }
+    : {
+        // Scale smoothly with user's quality slider (0.85x at 10% up to 1.8x at 95%)
+        scale: Number((0.85 + ((clampedQ - 10) / 85) * 0.95).toFixed(2)),
+        jpegQuality: clampedQ / 100,
+        label: 'Custom Quality'
+      };
 
   onProgress(12, 'Parsing PDF pages...');
   const loadingTask = pdfjsLib.getDocument({ data: inputBytes.slice(0) });
@@ -209,7 +216,7 @@ export async function compressPdf(file, options = {}, onProgress = () => {}) {
       modeLabel: preset.label,
       note: keptOriginal
         ? `${pageCount} page${pageCount === 1 ? '' : 's'} · Original PDF was already smaller than rasterized output.`
-        : `${pageCount} page${pageCount === 1 ? '' : 's'} · ${preset.label} compression (${Math.round(preset.jpegQuality * 100)}% JPEG stream)`
+        : `${pageCount} page${pageCount === 1 ? '' : 's'} · Quality ${Math.round(preset.jpegQuality * 100)}% · ${preset.scale}× render scale`
     }
   };
 }

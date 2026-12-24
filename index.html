@@ -22,7 +22,7 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=2">
 
   <!-- Google AdSense Verification & Ad Loader -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5985197511364195"
@@ -190,8 +190,8 @@
           <!-- Dynamic Compression Settings -->
           <div class="settings-panel" id="imageSettings" aria-label="Image compression settings">
             <div class="setting-group">
-              <label for="imgQuality">Image Quality <span class="setting-value" id="imgQualityVal">75%</span></label>
-              <input type="range" id="imgQuality" min="10" max="95" step="1" value="75">
+              <label for="imgQuality">Image Quality <span class="setting-value" id="imgQualityVal">82%</span></label>
+              <input type="range" id="imgQuality" min="10" max="95" step="1" value="82">
             </div>
             <div class="setting-group">
               <label for="imgFormat">Output Format</label>
@@ -212,25 +212,24 @@
                 <option value="800">Email (800 px)</option>
               </select>
             </div>
+            <p class="settings-note">
+              Adjusting quality or format <strong>automatically re-compresses</strong> images in your queue live. Higher % = sharper image &amp; larger file.
+            </p>
           </div>
 
           <div class="settings-panel" id="videoSettings" aria-label="Video compression settings" hidden>
             <div class="setting-group">
-              <label for="vidResolution">Max Resolution</label>
-              <select id="vidResolution">
-                <option value="720" selected>720p HD (Recommended)</option>
-                <option value="1080">1080p Full HD</option>
-                <option value="480">480p Compact</option>
-                <option value="360">360p WhatsApp Tiny</option>
-                <option value="0">Original Resolution</option>
-              </select>
+              <label for="vidQuality">Video Quality <span class="setting-value" id="vidQualityVal">70%</span></label>
+              <input type="range" id="vidQuality" min="10" max="95" step="1" value="70">
             </div>
             <div class="setting-group">
-              <label for="vidQuality">Bitrate Preset</label>
-              <select id="vidQuality">
-                <option value="balanced" selected>Balanced (Sharp &amp; Small)</option>
-                <option value="high">High Quality</option>
-                <option value="small">Smallest File Size</option>
+              <label for="vidResolution">Max Resolution</label>
+              <select id="vidResolution">
+                <option value="0" selected>Original Resolution</option>
+                <option value="1080">1080p Full HD</option>
+                <option value="720">720p HD</option>
+                <option value="480">480p Compact</option>
+                <option value="360">360p WhatsApp Tiny</option>
               </select>
             </div>
             <div class="setting-group">
@@ -242,35 +241,36 @@
               </select>
             </div>
             <p class="settings-note" id="videoFormatNote">
-              Output runs natively via your browser's MediaRecorder API — zero server uploads and 100% compatible with Google AdSense (no COOP/COEP headers required).
+              Higher % increases bitrate &amp; clarity. After changing video settings, click <strong>Re-compress All</strong> to apply.
             </p>
           </div>
 
           <div class="settings-panel" id="pdfSettings" aria-label="PDF compression settings" hidden>
             <div class="setting-group">
+              <label for="pdfQuality">PDF Quality <span class="setting-value" id="pdfQualityVal">72%</span></label>
+              <input type="range" id="pdfQuality" min="10" max="95" step="1" value="72">
+            </div>
+            <div class="setting-group">
               <label for="pdfMode">Compression Mode</label>
               <select id="pdfMode">
-                <option value="balanced" selected>Balanced (Scanned / Photo PDFs)</option>
-                <option value="strong">Maximum Shrink (Smallest Size)</option>
+                <option value="balanced" selected>Custom Quality (Uses Slider)</option>
                 <option value="lossless">Lossless (Keep Selectable Text)</option>
+                <option value="strong">Maximum Shrink (Smallest Size)</option>
               </select>
             </div>
             <div class="setting-group">
-              <label for="pdfStripMeta">Privacy Metadata</label>
+              <label for="pdfStripMeta">Options</label>
               <label class="checkbox-row">
                 <input type="checkbox" id="pdfStripMeta" checked>
-                <span>Strip author &amp; creator tags</span>
+                <span>Strip metadata tags</span>
               </label>
-            </div>
-            <div class="setting-group">
-              <label for="pdfKeepSmaller">Size Protection</label>
-              <label class="checkbox-row">
+              <label class="checkbox-row" style="min-height:28px;">
                 <input type="checkbox" id="pdfKeepSmaller" checked>
                 <span>Keep original if smaller</span>
               </label>
             </div>
             <p class="settings-note">
-              Tip: Choose <strong>Lossless</strong> for text invoices/contracts to keep selectable vector text, or <strong>Balanced / Maximum</strong> for scanned receipts and heavy slide decks.
+              Adjusting the PDF Quality slider <strong>automatically re-compresses</strong> PDFs in your queue. Use <strong>Lossless</strong> for invoices/contracts to keep selectable text.
             </p>
           </div>
 
@@ -629,6 +629,6 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/app.js?v=2"></script>
 </body>
 </html>
