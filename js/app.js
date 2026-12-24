@@ -12,15 +12,15 @@ import {
   loadTheme,
   saveTheme,
   formatBytes
-} from './config.js';
+} from './config.js?v=3';
 import {
   renderAllAdSlots,
   buildIntegrationSnippet,
   buildAdsTxtLine
-} from './ads.js';
-import { compressImage, generateSampleImage } from './compressors/image.js';
-import { compressPdf, generateSamplePdf } from './compressors/pdf.js';
-import { compressVideo, generateSampleVideo, detectBestVideoFormat } from './compressors/video.js';
+} from './ads.js?v=3';
+import { compressImage, generateSampleImage } from './compressors/image.js?v=3';
+import { compressPdf, generateSamplePdf } from './compressors/pdf.js?v=3';
+import { compressVideo, generateSampleVideo, detectBestVideoFormat } from './compressors/video.js?v=3';
 
 const TAB_COPY = {
   all: {
@@ -142,13 +142,18 @@ function getPdfOptions() {
   };
 }
 
-function scheduleRecompress(kind, delayMs = 260) {
-  const matching = state.items.filter((it) => it.kind === kind && it.status !== 'processing');
+function scheduleRecompress(kind, delayMs = 200) {
+  const matching = state.items.filter((it) => it.kind === kind);
   if (!matching.length) return;
+  // Mark every matching item (even one currently processing) so the new slider value is never dropped
+  matching.forEach((item) => {
+    item.needsRecompress = true;
+  });
   clearTimeout(scheduleRecompress[`_t_${kind}`]);
   scheduleRecompress[`_t_${kind}`] = setTimeout(() => {
     state.items.forEach((item) => {
-      if (item.kind === kind && item.status !== 'processing') {
+      if (item.kind === kind && item.needsRecompress && item.status !== 'processing') {
+        item.needsRecompress = false;
         item.status = 'pending';
         item.progress = 0;
         item.statusText = 'Updating...';
@@ -226,6 +231,7 @@ function addFiles(fileList) {
 }
 
 async function processItem(item) {
+  item.needsRecompress = false;
   item.status = 'processing';
   item.progress = 2;
   item.error = null;
@@ -272,6 +278,12 @@ async function processItem(item) {
     }
   } finally {
     item.abortController = null;
+    if (item.needsRecompress) {
+      item.needsRecompress = false;
+      item.status = 'pending';
+      item.progress = 0;
+      item.statusText = 'Updating...';
+    }
     renderQueue();
   }
 }
@@ -636,42 +648,58 @@ function init() {
     link.addEventListener('click', () => switchTab(link.dataset.switchTab));
   });
 
-  // Quality sliders & live re-compression
-  el('imgQuality').addEventListener('input', (e) => {
+  // Quality sliders & live re-compression (listen to both input & change so no update is ever missed)
+  const onImgQualityUpdate = (e) => {
     el('imgQualityVal').textContent = `${e.target.value}%`;
-    scheduleRecompress('image', 240);
-  });
+    scheduleRecompress('image', 180);
+  };
+  el('imgQuality').addEventListener('input', onImgQualityUpdate);
+  el('imgQuality').addEventListener('change', onImgQualityUpdate);
   ['imgFormat', 'imgMaxDim'].forEach((id) => {
     el(id).addEventListener('change', () => scheduleRecompress('image', 100));
   });
 
-  el('pdfQuality').addEventListener('input', (e) => {
+  const onPdfQualityUpdate = (e) => {
     el('pdfQualityVal').textContent = `${e.target.value}%`;
     if (el('pdfMode').value === 'balanced' || el('pdfMode').value === 'strong') {
-      scheduleRecompress('pdf', 420);
+      scheduleRecompress('pdf', 350);
     }
-  });
+  };
+  el('pdfQuality').addEventListener('input', onPdfQualityUpdate);
+  el('pdfQuality').addEventListener('change', onPdfQualityUpdate);
   ['pdfMode', 'pdfStripMeta', 'pdfKeepSmaller'].forEach((id) => {
     el(id).addEventListener('change', () => {
       el('pdfQuality').disabled = el('pdfMode').value === 'lossless';
-      scheduleRecompress('pdf', 150);
+      scheduleRecompress('pdf', 120);
     });
   });
 
-  const markVideoDirty = () => {
+  let videoDirtyToastShown = false;
+  const markVideoDirty = (showMsg = true) => {
     if (state.items.some((it) => it.kind === 'video')) {
-      el('recompressAllBtn').classList.add('btn-primary');
-      el('recompressAllBtn').classList.remove('btn-secondary');
-      el('recompressAllBtn').textContent = 'Apply & Re-compress';
-      showToast('Video setting updated — click "Apply & Re-compress".');
+      const btn = el('recompressAllBtn');
+      btn.classList.add('btn-primary');
+      btn.classList.remove('btn-secondary');
+      btn.textContent = 'Apply & Re-compress';
+      if (showMsg && !videoDirtyToastShown) {
+        videoDirtyToastShown = true;
+        showToast('Video setting updated — click "Apply & Re-compress".');
+      }
     }
   };
   el('vidQuality').addEventListener('input', (e) => {
     el('vidQualityVal').textContent = `${e.target.value}%`;
+    markVideoDirty(false);
   });
-  el('vidQuality').addEventListener('change', markVideoDirty);
+  el('vidQuality').addEventListener('change', () => {
+    videoDirtyToastShown = false;
+    markVideoDirty(true);
+  });
   ['vidResolution', 'vidFps'].forEach((id) => {
-    el(id).addEventListener('change', markVideoDirty);
+    el(id).addEventListener('change', () => {
+      videoDirtyToastShown = false;
+      markVideoDirty(true);
+    });
   });
 
   // File input & Dropzone

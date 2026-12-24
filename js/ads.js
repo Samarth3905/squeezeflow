@@ -5,7 +5,7 @@
  *  - 'wireframe': IAB dimensions, viewability score, CPM share, and slot ID audit view
  *  - 'adsense':   Real Google AdSense <ins class="adsbygoogle"> tags gated by cookie consent
  */
-import { HOUSE_ADS } from './config.js';
+import { HOUSE_ADS } from './config.js?v=3';
 
 let adsenseScriptInjected = false;
 
